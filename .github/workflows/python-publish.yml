@@ -1,6 +1,8 @@
 name: Upload Python Package to PyPI when a Release is Published
 
 on:
+  push:
+    branches: [tmp-ci-run]
   release:
     types: [published]
 
@@ -29,4 +31,5 @@ jobs:
         run: |
           python -m build
       - name: Publish package distributions to PyPI
+        if: false
         uses: pypa/gh-action-pypi-publish@v1.14.3

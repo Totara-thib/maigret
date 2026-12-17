@@ -2,7 +2,7 @@ name: Update sites rating and statistics
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, tmp-ci-run ]
 
 concurrency:
   group: update-sites-${{ github.ref }}
@@ -46,11 +46,11 @@ jobs:
         fi
 
     - name: Delete existing PR branch
-      if: steps.check.outputs.has_changes == 'true'
+      if: false
       run: git push origin --delete auto/update-sites-list || true
 
     - name: Create Pull Request
-      if: steps.check.outputs.has_changes == 'true'
+      if: false
       uses: peter-evans/create-pull-request@v7.0.11
       with:
         token: ${{ secrets.GITHUB_TOKEN }}

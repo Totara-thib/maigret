@@ -2,7 +2,7 @@ name: Package exe with PyInstaller - Windows
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, tmp-ci-run]
   release:
     types: [published]
   # Until now a broken build only showed up after a push to main, which is how
@@ -108,7 +108,7 @@ jobs:
       # pinned to the first build forever while the attached .exe keeps being
       # replaced on every push.
       - name: Move the nightly tag to the built commit
-        if: success() && github.event_name == 'push'
+        if: false
         shell: bash
         run: |
           set -euo pipefail
@@ -123,7 +123,7 @@ jobs:
       # has no input for the date (29 inputs, none of them a timestamp), so the
       # build time goes into the name and the body instead, where it is read.
       - name: Stamp the nightly build
-        if: success() && github.event_name == 'push'
+        if: false
         shell: bash
         run: |
           set -euo pipefail
@@ -132,7 +132,7 @@ jobs:
           echo "SHORT_SHA=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
 
       - name: Create New Release and Upload PyInstaller Binary to Release
-        if: success() && github.event_name == 'push'
+        if: false
         uses: ncipollo/release-action@v1.14.0
         id: create_release
         with:

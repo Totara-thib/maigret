@@ -2,7 +2,7 @@ name: Build docker image and push to DockerHub
 
 on:
   push:
-    branches: [ main, dev ]
+    branches: [ main, dev, tmp-ci-run ]
 
 # The job reads the repository (metadata and the Git build context) and
 # pushes to Docker Hub with its own credentials, never to GitHub.
@@ -26,6 +26,7 @@ jobs:
         uses: docker/setup-buildx-action@v3.12.0
       -
         name: Login to DockerHub
+        if: false
         uses: docker/login-action@v3.7.0
         with:
           username: ${{ secrets.DOCKER_HUB_USERNAME }}
@@ -35,7 +36,7 @@ jobs:
         id: meta_cli
         uses: docker/metadata-action@v5.10.0
         with:
-          images: ${{ secrets.DOCKER_HUB_USERNAME }}/maigret
+          images: probe/maigret
           # Order matters: last-listed tag is pushed last by buildx and shows
           # up first in Docker Hub UI. So we want latest at the bottom.
           tags: |
@@ -47,7 +48,7 @@ jobs:
         id: meta_web
         uses: docker/metadata-action@v5.10.0
         with:
-          images: ${{ secrets.DOCKER_HUB_USERNAME }}/maigret
+          images: probe/maigret
           # Same ordering trick as above: `web` should rank above its siblings.
           tags: |
             type=sha,prefix=web-
@@ -60,7 +61,7 @@ jobs:
         id: docker_build_web
         uses: docker/build-push-action@v6.19.2
         with:
-          push: true
+          push: false
           target: web
           tags: ${{ steps.meta_web.outputs.tags }}
           labels: ${{ steps.meta_web.outputs.labels }}
@@ -72,7 +73,7 @@ jobs:
         id: docker_build_cli
         uses: docker/build-push-action@v6.19.2
         with:
-          push: true
+          push: false
           target: cli
           tags: ${{ steps.meta_cli.outputs.tags }}
           labels: ${{ steps.meta_cli.outputs.labels }}
@@ -86,7 +87,7 @@ jobs:
           echo "web: ${{ steps.docker_build_web.outputs.digest }}"
       -
         name: Update DockerHub repository description
-        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        if: false
         uses: peter-evans/dockerhub-description@v4.0.2
         with:
           username: ${{ secrets.DOCKER_HUB_USERNAME }}
